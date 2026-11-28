@@ -11,14 +11,33 @@ class Server {
     // adding a client session in the client manager.
     login(userId: number, socket: Socket) {
         try {
-
-        if (
-            this.clientManager.add(userId, socket)
-        ) {
-            console.log('-  Client session added.')
-        } else {
-            console.log('-  Client session failed to add.')
+            if (
+                this.clientManager.add({ userId }, socket)
+            ) {
+                console.log('-  Client session added.')
+            } else {
+                console.log('-  Client session failed to add.')
+            }
+        } catch (err) {
+            if (err instanceof Error) {
+                console.log('ERROR at `login`: ' + err.message)
+            }
         }
+    }
+
+    logout(userId: number) {
+        try {
+            if (
+                this.clientManager.remove({ userId })
+            ) {
+                console.log('-  Client logout.')
+            } else {
+                console.log('-  Client session failed to remove.')
+            }
+        } catch (err) {
+            if (err instanceof Error) {
+                console.log('ERROR at `logout`: ' + err.message)
+            }
         }
     }
 

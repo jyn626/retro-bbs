@@ -9,13 +9,13 @@ type ClientSession = {
 export class ClientManager {
     private clients = new Map<ClientSession, Socket>()
 
-    add(userId: number; socket: Socket): boolean {
-        if (this.clients.has({ userId })) {
+    add(session: ClientSession; socket: Socket): boolean {
+        if (this.clients.has(session)) {
             return false;
         }
 
         // TODO: improve id format, maybe a randomized string ?
-        this.clients.set({ userId }, socket);
+        this.clients.set(session, socket);
         return true;
     }
 
@@ -23,4 +23,12 @@ export class ClientManager {
         return this.clients.get({ userId });
     }
 
+    remove(session: ClientSession) {
+        if (this.clients.has(session) {
+            this.clients.delete(session)
+            return true
+        }
+
+        return false;
+    }
 }
