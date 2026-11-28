@@ -10,8 +10,16 @@ class Server {
     // if the authetencation succeed, the message handler will call this login method
     // adding a client session in the client manager.
     login(userId: number, socket: Socket) {
-        this.clientManager.add(socket)
-        console.log('-  Client session added')
+        try {
+
+        if (
+            this.clientManager.add(userId, socket)
+        ) {
+            console.log('-  Client session added.')
+        } else {
+            console.log('-  Client session failed to add.')
+        }
+        }
     }
 
     serializeMessage(message: ProtocolMessage): string {

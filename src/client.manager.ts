@@ -7,16 +7,20 @@ type ClientSession = {
 // this handles the clients in a session
 // if a client logins correctly then call the `add` function.
 export class ClientManager {
-    private clients = new Map<Socket, ClientSession>()
+    private clients = new Map<ClientSession, Socket>()
 
-    add(socket: Socket) {
+    add(userId: number; socket: Socket): boolean {
+        if (this.clients.has({ userId })) {
+            return false;
+        }
+
         // TODO: improve id format, maybe a randomized string ?
-        const userId = this.clients.size + 1;
-        this.clients.set(socket, { userId });
+        this.clients.set({ userId }, socket);
+        return true;
     }
 
-    get(socket: Socket) {
-        return this.clients.get(socket);
+    get(userId: number) {
+        return this.clients.get({ userId });
     }
 
 }
