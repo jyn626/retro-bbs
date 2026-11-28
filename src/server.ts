@@ -118,11 +118,27 @@ class Server {
 
                 socket.on('end', () => {
                     console.log(`Client disconnected: ${clientId}`)
+
+                    // find key `userId` via socket
+                    const res = this.clientManager.findUserIdBySocket(socket)
+                    // clean up sessions after disconnection.
+                    if (res) {
+                        this.clientManager.remove({ userId: res.userId })
+                    }
+
                     socket.destroy()
                 })
 
                 socket.on('error', (err) => {
                     console.log(`Socket error on ${clientId}: ${err.message}`)
+
+                    // find key `userId` via socket
+                    const res = this.clientManager.findUserIdBySocket(socket)
+                    // clean up sessions after disconnection.
+                    if (res) {
+                        this.clientManager.remove({ userId: res.userId })
+                    }
+
                     socket.destroy()
                 })
             })

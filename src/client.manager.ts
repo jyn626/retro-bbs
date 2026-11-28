@@ -31,4 +31,14 @@ export class ClientManager {
 
         return false;
     }
+
+    findUserIdBySocket(socket: Socket): ClientSession | undefined {
+        for (const [key, value] of this.clients.entries()) {
+            if (value == socket) {
+                return key
+            }
+        }
+
+        return undefined
+    }
 }
