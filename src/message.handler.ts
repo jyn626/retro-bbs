@@ -5,6 +5,7 @@ import { db, User } from './db'
 import { hashString } from './hash'
 import { RegisterSchema } from "./validation";
 import { createJsonLineReader, sendJson } from "./framing";
+import { server } from "./server";
 
 const handlePing = (socket: Socket, id: number) => {
     socket.write(JSON.stringify({
@@ -28,6 +29,7 @@ const handleError = (socket: Socket, id: number, message: string) => {
     }) + '\n')
 }
 
+// TODO: handle real accounts from the databse
 const handleLogin = (
     socket: Socket,
     data: LoginMessage,
@@ -59,6 +61,9 @@ const handleLogin = (
             }
 
             socket.write(JSON.stringify(response) + '\n')
+
+            // ! TODO: pass a real user id
+            server.login(1, socket)
 
             return response;
         } else {

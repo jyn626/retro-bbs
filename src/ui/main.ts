@@ -269,8 +269,18 @@ loginSubmitBtn.on('press', () => {
   loginForm.submit()
 })
 
-loginForm.on('submit', (data) => {
-  console.log(data)
+loginForm.on('submit', (data: LoginSchema) => {
+    const requestPayload = {
+        id: Math.floor(Math.random() * 100),
+        type: 'LOGIN',
+        payload: {
+          username: data.username,
+          password: data.password
+        }
+    }
+    const serialized = JSON.stringify(requestPayload);
+
+    client.write(serialized + '\n');
 })
 
 

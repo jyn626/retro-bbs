@@ -1,11 +1,18 @@
-import net from 'net'
+import net, { Socket } from 'net'
 import { ProtocolMessage } from './protocol';
 import { ProtocolSchema } from './validation';
 import { messageHandler } from './message.handler';
 import { ClientManager } from './client.manager';
 
-export class Server {
+class Server {
     private clientManager = new ClientManager();
+
+    // if the authetencation succeed, the message handler will call this login method
+    // adding a client session in the client manager.
+    login(userId: number, socket: Socket) {
+        this.clientManager.add(socket)
+        console.log('-  Client session added')
+    }
 
     serializeMessage(message: ProtocolMessage): string {
         return JSON.stringify(message)
@@ -104,7 +111,7 @@ export class Server {
     }
 }
 
-const server = new Server();
+export const server = new Server();
 server.run()
 
 // test message decoding
