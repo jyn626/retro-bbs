@@ -9,7 +9,7 @@ type ClientSession = {
 export class ClientManager {
     private clients = new Map<ClientSession, Socket>()
 
-    add(session: ClientSession; socket: Socket): boolean {
+    add(session: ClientSession, socket: Socket): boolean {
         if (this.clients.has(session)) {
             return false;
         }
@@ -24,7 +24,7 @@ export class ClientManager {
     }
 
     remove(session: ClientSession) {
-        if (this.clients.has(session) {
+        if (this.clients.has(session)) {
             this.clients.delete(session)
             return true
         }
