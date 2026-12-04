@@ -4,7 +4,7 @@ A terminal-based bulletin board system (BBS) with a keyboard-first interface, bu
 
 ## Introduction
 
-This project is inspired by the aesthetics of early 2000s bulletin boards: CRT terminals, ASCII frames, cyan-on-black panels, and the feeling of dialing into a small online community. It is a modern take on that experience — a text UI in your terminal backed by a TCP server and a real database — rather than a history exhibit.
+This project is inspired by the aesthetics of early 2000s bulletin boards: CRT terminals, ASCII frames, cyan-on-black panels, and the feeling of dialing into a small online community. It is a modern take on that experience, a text UI in your terminal backed by a TCP server and a real database.
 
 You can browse boards, start threads, open a thread to read its replies, and post replies of your own. Threads and replies are stored in SQLite, so they survive server and client restarts.
 
