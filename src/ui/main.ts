@@ -1,7 +1,7 @@
 import * as blessed from 'blessed'
 import { client } from '../client'
 import { createJsonLineReader } from '../framing'
-import { CreateThreadMessage } from '../protocol'
+import { CreateReplyMessage, CreateThreadMessage, GetThreadMessage, ListThreadsMessage } from '../protocol'
 import { createDiscussionBoard } from './board'
 
 interface BaseAuthSchema {
@@ -11,6 +11,9 @@ interface BaseAuthSchema {
 
 interface LoginSchema extends BaseAuthSchema {}
 interface RegisterSchema extends BaseAuthSchema {}
+
+// tracks a LOGIN request so the board is only shown after a successful login
+let awaitingLogin = false
 
 const screen = blessed.screen({
   smartCSR: true,
@@ -273,6 +276,8 @@ loginSubmitBtn.on('press', () => {
 })
 
 loginForm.on('submit', (data: LoginSchema) => {
+    awaitingLogin = true
+
     const requestPayload = {
         id: Math.floor(Math.random() * 100),
         type: 'LOGIN',
@@ -292,6 +297,8 @@ registrationSubmitBtn.on('press', () => {
 })
 
 registrationForm.on('submit', (data: RegisterSchema) => {
+  awaitingLogin = false
+
   const requestPayload = {
       id: Math.floor(Math.random() * 100),
       type: 'REGISTER',
@@ -313,6 +320,9 @@ function shutdown() {
 
 screen.key(["escape", "C-c"], shutdown);
 screen.key(['1'], () => {
+    // once logged in the board owns the screen, so don't steal its focus
+    if (!board.container.hidden) return
+
     loginScreen.hide()
     registrationScreen.hide()
     menu.show()
@@ -325,7 +335,7 @@ screen.key(['1'], () => {
 menu.focus();
 screen.render();
 
-// TEMPORARY: show the discussion board UI instead of the main one.
+// TEMPORARY: gate the board UI behind login, since posting requires a session.
 title.hide();
 menu.hide();
 status.hide();
@@ -344,6 +354,40 @@ const board = createDiscussionBoard(screen, {
     }
 
     client.write(JSON.stringify(requestPayload) + '\n')
+  },
+  onCreateReply: ({ threadId, body }) => {
+    const requestPayload: CreateReplyMessage = {
+      id: Math.floor(Math.random() * 100),
+      type: 'CREATE_REPLY',
+      payload: {
+        threadId,
+        body
+      }
+    }
+
+    client.write(JSON.stringify(requestPayload) + '\n')
+  },
+  onListThreads: (boardId) => {
+    const requestPayload: ListThreadsMessage = {
+      id: Math.floor(Math.random() * 100),
+      type: 'LIST_THREADS',
+      payload: {
+        boardId
+      }
+    }
+
+    client.write(JSON.stringify(requestPayload) + '\n')
+  },
+  onGetThread: (threadId) => {
+    const requestPayload: GetThreadMessage = {
+      id: Math.floor(Math.random() * 100),
+      type: 'GET_THREAD',
+      payload: {
+        threadId
+      }
+    }
+
+    client.write(JSON.stringify(requestPayload) + '\n')
   }
 })
 
@@ -352,14 +396,34 @@ createJsonLineReader(
   (data) => {
     switch (data.type) {
       case 'THREAD_CREATED':
-        board.addThread(data.payload)
         board.setStatus(`Thread created: ${data.payload.title}`)
+        board.loadThreads(data.payload.boardId)
+        break
+      case 'THREAD_LIST':
+        board.setThreads(data.payload.threads)
+        break
+      case 'THREAD_DETAIL':
+        board.showThread(data.payload)
+        break
+      case 'REPLY_CREATED':
+        board.addReply(data.payload.reply)
         break
       case 'ERROR':
         board.setStatus(data.payload.message)
+        if (awaitingLogin) {
+          message.display(data.payload.message, () => {})
+        }
         break
       case 'RESPONSE':
         board.setStatus(data.payload.message)
+        if (awaitingLogin) {
+          awaitingLogin = false
+          loginScreen.hide()
+          registrationScreen.hide()
+          menu.hide()
+          board.container.show()
+          board.start()
+        }
         break
     }
   },
@@ -368,5 +432,7 @@ createJsonLineReader(
   }
 )
 
-board.boardList.focus();
+board.container.hide()
+loginScreen.show()
+usernameInput.focus()
 screen.render();

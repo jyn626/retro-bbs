@@ -55,6 +55,80 @@ export interface ThreadCreatedMessage extends BaseMessage {
   }
 }
 
+export interface ThreadSummary {
+  id: number;
+  boardId: number;
+  title: string;
+  authorId: number | null;
+  authorName: string | null;
+  createdAt: string;
+  replyCount: number;
+}
+
+export interface ReplySummary {
+  id: number;
+  threadId: number;
+  authorId: number | null;
+  authorName: string | null;
+  body: string;
+  createdAt: string;
+}
+
+export interface ThreadDetail {
+  id: number;
+  boardId: number;
+  title: string;
+  body: string;
+  authorId: number | null;
+  authorName: string | null;
+  createdAt: string;
+}
+
+export interface ListThreadsMessage extends BaseMessage {
+  type: "LIST_THREADS",
+  payload: {
+    boardId: number;
+  }
+}
+
+export interface ThreadListMessage extends BaseMessage {
+  type: "THREAD_LIST",
+  payload: {
+    boardId: number;
+    threads: ThreadSummary[];
+  }
+}
+
+export interface GetThreadMessage extends BaseMessage {
+  type: "GET_THREAD",
+  payload: {
+    threadId: number;
+  }
+}
+
+export interface ThreadDetailMessage extends BaseMessage {
+  type: "THREAD_DETAIL",
+  payload: {
+    thread: ThreadDetail;
+    replies: ReplySummary[];
+  }
+}
+
+export interface CreateReplyMessage extends BaseMessage {
+  type: "CREATE_REPLY",
+  payload: {
+    threadId: number;
+    body: string;
+  }
+}
+
+export interface ReplyCreatedMessage extends BaseMessage {
+  type: "REPLY_CREATED",
+  payload: {
+    reply: ReplySummary;
+  }
+}
+
 export interface ResponseMessage extends BaseMessage {
     type: "RESPONSE",
     payload: {
@@ -80,3 +154,9 @@ export type ProtocolMessage =
     | ResponseMessage
     | CreateThreadMessage
     | ThreadCreatedMessage
+    | ListThreadsMessage
+    | ThreadListMessage
+    | GetThreadMessage
+    | ThreadDetailMessage
+    | CreateReplyMessage
+    | ReplyCreatedMessage

@@ -45,6 +45,22 @@ db.exec(`
             ON DELETE SET NULL
             ON UPDATE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS replies (
+        id INTEGER PRIMARY KEY,
+        thread_id INTEGER NOT NULL,
+        author_id INTEGER,
+        body TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+
+        FOREIGN KEY(thread_id) REFERENCES threads(id)
+            ON DELETE CASCADE
+            ON UPDATE CASCADE,
+
+        FOREIGN KEY(author_id) REFERENCES users(id)
+            ON DELETE SET NULL
+            ON UPDATE CASCADE
+    );
 `)
 
 // insert categories
