@@ -243,4 +243,4 @@ These are known rough edges in the current iteration, not parts of the intended 
 
 ## License
 
-ISC
+This project is licensed under the [MIT licence](LICENSE)
