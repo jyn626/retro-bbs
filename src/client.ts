@@ -10,6 +10,11 @@ client.on('connect', () => {
     console.log('Connected to the server.')
 })
 
+client.on('error', (error) => {
+    // console.log(error)
+    console.log('Not connected to server.')
+})
+
 // client.on('data', (data) => {
 //     console.log('Received from server.')
 //
