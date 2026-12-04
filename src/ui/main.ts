@@ -1,5 +1,6 @@
 import * as blessed from 'blessed'
 import { client } from '../client'
+import { createDiscussionBoard } from './board'
 
 interface BaseAuthSchema {
   username: string;
@@ -245,99 +246,6 @@ const message = blessed.message({
 
 message.display('HOHOOHO', 3);
 
-// --- TEMPORARY: Discussion Board UI (shown instead of main menu) ---
-const boardScreen = blessed.box({
-  parent: screen,
-  width: '100%',
-  height: '100%',
-});
-
-const boardHeader = blessed.box({
-  parent: boardScreen,
-  top: 0,
-  left: 0,
-  width: '100%',
-  height: 3,
-  content: '{bold}DISCUSSION BOARD{/bold}',
-  tags: true,
-  align: 'center',
-  valign: 'middle',
-  border: { type: 'line' },
-  style: {
-    border: { fg: 'cyan' },
-    fg: 'cyan',
-  },
-});
-
-const boardList = blessed.list({
-  parent: boardScreen,
-  label: ' Boards ',
-  top: 3,
-  left: 0,
-  width: '30%',
-  height: '100%-6',
-  items: [
-    'General',
-    '  Introductions',
-    'Technology',
-    '  Programming',
-    '  Networking',
-    '  Retro Setups',
-    'Music',
-    '  Music Recommendations',
-  ],
-  keys: true,
-  mouse: true,
-  border: { type: 'line' },
-  style: {
-    border: { fg: 'cyan' },
-    selected: { fg: 'black', bg: 'cyan', bold: true },
-    item: { fg: 'white' },
-  },
-});
-
-const threadList = blessed.list({
-  parent: boardScreen,
-  label: ' Threads ',
-  top: 3,
-  left: '30%',
-  width: '70%',
-  height: '100%-6',
-  items: [
-    '[Pinned] Welcome to the BBS!',
-    '[12 replies] Introduce yourself here',
-    '[5 replies] Rules and guidelines',
-    '[0 replies] First post - say hi',
-    '[3 replies] What brought you here?',
-    '[8 replies] Favorite terminal tools',
-    '[1 reply]   Board suggestions',
-  ],
-  keys: true,
-  mouse: true,
-  border: { type: 'line' },
-  style: {
-    border: { fg: 'cyan' },
-    selected: { fg: 'black', bg: 'cyan', bold: true },
-    item: { fg: 'white' },
-  },
-});
-
-const boardFooter = blessed.box({
-  parent: boardScreen,
-  bottom: 0,
-  left: 0,
-  width: '100%',
-  height: 3,
-  content: ' [Up/Down] Navigate   [Enter] Open   [Esc/C-c] Quit ',
-  align: 'center',
-  valign: 'middle',
-  border: { type: 'line' },
-  style: {
-    border: { fg: 'cyan' },
-    fg: 'gray',
-  },
-});
-
 // Handle selection
 menu.on("select", (_item, index) => {
   switch (index) {
@@ -420,6 +328,6 @@ title.hide();
 menu.hide();
 status.hide();
 message.hide();
-boardScreen.show();
+const { boardList } = createDiscussionBoard(screen);
 boardList.focus();
 screen.render();
