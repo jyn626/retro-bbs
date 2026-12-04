@@ -34,6 +34,27 @@ export interface RegisterMessage extends BaseMessage {
   }
 }
 
+export interface CreateThreadMessage extends BaseMessage {
+  type: "CREATE_THREAD",
+  payload: {
+    boardId: number;
+    title: string;
+    body: string;
+  }
+}
+
+export interface ThreadCreatedMessage extends BaseMessage {
+  type: "THREAD_CREATED",
+  payload: {
+    threadId: number;
+    boardId: number;
+    authorId: number | null;
+    title: string;
+    body: string;
+    createdAt: string;
+  }
+}
+
 export interface ResponseMessage extends BaseMessage {
     type: "RESPONSE",
     payload: {
@@ -57,3 +78,5 @@ export type ProtocolMessage =
     | LoginMessage
     | RegisterMessage
     | ResponseMessage
+    | CreateThreadMessage
+    | ThreadCreatedMessage

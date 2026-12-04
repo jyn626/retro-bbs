@@ -27,10 +27,22 @@ export const RegisterSchema = z.object({
     })
 })
 
+export const CreateThreadSchema = z.object({
+    type: z.literal('CREATE_THREAD'),
+    id: z.number(),
+    payload: z.object({
+        boardId: z.number().int().positive(),
+        title: z.string().trim().min(1).max(120),
+        body: z.string().max(5000)
+    })
+})
+
 export type Register = z.infer<typeof RegisterSchema>;
+export type CreateThread = z.infer<typeof CreateThreadSchema>;
 
 export const ProtocolSchema = z.discriminatedUnion("type", [
     PingSchema,
     LoginSchema,
-    RegisterSchema
+    RegisterSchema,
+    CreateThreadSchema
 ])

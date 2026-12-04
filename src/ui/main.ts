@@ -1,5 +1,7 @@
 import * as blessed from 'blessed'
 import { client } from '../client'
+import { createJsonLineReader } from '../framing'
+import { CreateThreadMessage } from '../protocol'
 import { createDiscussionBoard } from './board'
 
 interface BaseAuthSchema {
@@ -328,6 +330,43 @@ title.hide();
 menu.hide();
 status.hide();
 message.hide();
-const { boardList } = createDiscussionBoard(screen);
-boardList.focus();
+
+const board = createDiscussionBoard(screen, {
+  onCreateThread: ({ boardId, title, body }) => {
+    const requestPayload: CreateThreadMessage = {
+      id: Math.floor(Math.random() * 100),
+      type: 'CREATE_THREAD',
+      payload: {
+        boardId,
+        title,
+        body
+      }
+    }
+
+    client.write(JSON.stringify(requestPayload) + '\n')
+  }
+})
+
+createJsonLineReader(
+  client,
+  (data) => {
+    switch (data.type) {
+      case 'THREAD_CREATED':
+        board.addThread(data.payload)
+        board.setStatus(`Thread created: ${data.payload.title}`)
+        break
+      case 'ERROR':
+        board.setStatus(data.payload.message)
+        break
+      case 'RESPONSE':
+        board.setStatus(data.payload.message)
+        break
+    }
+  },
+  (err) => {
+    board.setStatus('Invalid response from server: ' + err.message)
+  }
+)
+
+board.boardList.focus();
 screen.render();

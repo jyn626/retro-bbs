@@ -1,9 +1,9 @@
 import { Socket } from "node:net";
-import { LoginMessage, ProtocolMessage, RegisterMessage, ResponseMessage } from "./protocol";
+import { CreateThreadMessage, LoginMessage, ProtocolMessage, RegisterMessage, ResponseMessage, ThreadCreatedMessage } from "./protocol";
 import { ClientManager } from "./client.manager";
 import { db, User } from './db'
 import { hashString } from './hash'
-import { RegisterSchema } from "./validation";
+import { CreateThreadSchema, RegisterSchema } from "./validation";
 import { createJsonLineReader, sendJson } from "./framing";
 import { server } from "./server";
 
@@ -134,6 +134,70 @@ const handleRegister = async (
   }
 }
 
+const handleCreateThread = (
+    socket: Socket,
+    data: CreateThreadMessage,
+    clientManager: ClientManager
+) => {
+    try {
+        const validationResult = CreateThreadSchema.safeParse(data)
+
+        if (!validationResult.success) {
+            handleError(socket, data.id, 'ERROR invalid thread data.')
+            return
+        }
+
+        const { boardId, title, body } = validationResult.data.payload
+
+        // make sure the board exists before inserting the thread
+        const getBoard = db.prepare('SELECT id FROM boards WHERE id = ?')
+        const board = getBoard.get(boardId)
+
+        if (board === undefined) {
+            handleError(socket, data.id, 'ERROR board not found.')
+            return
+        }
+
+        // use the logged in user when there is a session, otherwise store
+        // the thread as anonymous (author_id is nullable for now)
+        const session = clientManager.findUserIdBySocket(socket)
+        const getUser = db.prepare('SELECT id FROM users WHERE id = ?')
+        const user = session ? getUser.get(session.userId) : undefined
+        const authorId = user === undefined ? null : session!.userId
+
+        const insertThread = db.prepare(
+            'INSERT INTO threads (board_id, author_id, title, body) VALUES (?, ?, ?, ?)'
+        )
+        const result = insertThread.run(boardId, authorId, title, body)
+        const threadId = Number(result.lastInsertRowid)
+
+        const getThread = db.prepare('SELECT created_at FROM threads WHERE id = ?')
+        const thread = getThread.get(threadId) as { created_at: string } | undefined
+
+        const response: ThreadCreatedMessage = {
+            type: 'THREAD_CREATED',
+            id: data.id,
+            payload: {
+                threadId,
+                boardId,
+                authorId,
+                title,
+                body,
+                createdAt: thread?.created_at ?? new Date().toISOString()
+            }
+        }
+
+        sendJson(socket, response)
+        console.log('Thread created successfully.')
+    } catch (error) {
+        console.log('ERROR something went wrong in handleCreateThread function.')
+        if (error instanceof Error) {
+            console.log('ERROR ' + error.message)
+        }
+        handleError(socket, data.id, 'ERROR failed to create thread.')
+    }
+}
+
 // TODO: complete all message types
 export const messageHandler = (
     socket: Socket,
@@ -157,6 +221,9 @@ export const messageHandler = (
               case 'REGISTER':
                     // TODO: solve the error here
                     handleRegister(socket, data)
+                    break;
+                case 'CREATE_THREAD':
+                    handleCreateThread(socket, data, clientManager)
                     break;
                 default:
                     socket.write('PONG\n')
